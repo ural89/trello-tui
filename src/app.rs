@@ -222,7 +222,7 @@ impl App {
             screen: Screen::Picker,
             overlay: Overlay::None,
             prompt: None,
-            keys: KeyParser::default(),
+            keys: KeyParser::new(config.keys),
             boards: Vec::new(),
             boards_loaded: false,
             picker: ListState::default(),

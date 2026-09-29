@@ -22,7 +22,7 @@ pub fn draw(f: &mut Frame, app: &mut App) {
         Overlay::None => {}
         Overlay::Detail { scroll } => card::draw_detail(f, main, app, *scroll),
         Overlay::Desc(ed) => card::draw_desc(f, main, ed),
-        Overlay::Help => help::draw(f, main),
+        Overlay::Help => help::draw(f, main, app.keys.keymap()),
     }
     statusline::draw(f, status, app);
 }

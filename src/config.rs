@@ -1,7 +1,18 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
+
+use crate::keys::Keymap;
+
+/// A `[keys]` value: one binding or a list of them.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum KeySpec {
+    One(String),
+    Many(Vec<String>),
+}
 
 #[derive(Debug, Default, Deserialize)]
 struct FileConfig {
@@ -9,6 +20,8 @@ struct FileConfig {
     token: Option<String>,
     default_board: Option<String>,
     column_width: Option<u16>,
+    #[serde(default)]
+    keys: HashMap<String, KeySpec>,
 }
 
 #[derive(Debug, Clone)]
@@ -18,6 +31,7 @@ pub struct Config {
     /// Board (by name, case-insensitive) to open on startup.
     pub default_board: Option<String>,
     pub column_width: u16,
+    pub keys: Keymap,
 }
 
 pub fn path() -> Option<PathBuf> {
@@ -59,10 +73,30 @@ pub fn load() -> Result<Config> {
         );
     };
 
+    let overrides = file
+        .keys
+        .into_iter()
+        .map(|(name, spec)| {
+            let keys = match spec {
+                KeySpec::One(k) => vec![k],
+                KeySpec::Many(ks) => ks,
+            };
+            (name, keys)
+        })
+        .collect();
+    let keys = Keymap::new(&overrides).with_context(|| {
+        format!(
+            "invalid key bindings in {}",
+            path.as_ref()
+                .map_or("config".into(), |p| p.display().to_string())
+        )
+    })?;
+
     Ok(Config {
         api_key,
         token,
         default_board: file.default_board,
         column_width: file.column_width.unwrap_or(32).max(12),
+        keys,
     })
 }

@@ -74,7 +74,7 @@ Other agents can read the same file: paste it into (or link it from) your `AGENT
 
 ## Keys
 
-| Key | Action |
+| Key (default) | Action |
 |---|---|
 | `h` / `l` | previous / next list |
 | `j` / `k` | next / previous card (counts work: `5j`) |
@@ -97,6 +97,29 @@ Other agents can read the same file: paste it into (or link it from) your `AGENT
 | `:noh` | clear search highlight |
 | `:q`, `Ctrl-c` | quit |
 | `?` | help |
+
+### Custom keys
+
+Rebind normal-mode keys in a `[keys]` table of the config file. Each entry is an action name
+and one key or a list; it **replaces** that action's defaults (an empty list unbinds it):
+
+```toml
+[keys]
+down = ["j", "down"]
+up = "k"
+archive = "x"          # sequences work too: "dd", "g g"
+half_page_down = "ctrl-f"
+quit = []
+```
+
+Keys are characters (`j`, `G`, `/`) or names: `enter`, `space`, `tab`, `backspace`, `left`/`right`/`up`/`down`,
+`home`, `end`, `pageup`, `pagedown`, `ctrl-x` (`ctrl+x` also works). Terminals can't tell `ctrl-m` from `Enter`, or `ctrl-i` from `Tab`, so those are treated as the plain keys. Several keys in one string form a sequence (`gg`, `ctrl-w x`).
+Counts (`5j`) always work, so digits `1`-`9` can't be bound, and `Esc` always cancels. Conflicting bindings
+(the same keys twice, or one binding being a prefix of another) are rejected at startup, and `?` shows your keys.
+
+Actions: `left right down up top goto half_page_down half_page_up open back close quit new_below new_above
+new_list rename change edit_desc archive delete archive_list undo move_left move_right move_down move_up
+search next_match prev_match command help refresh`.
 
 The description editor is modal: it opens in normal mode (`hjkl w b e 0 $ gg G x D dd p u Ctrl-r`,
 `i a A I o O` to insert). Save with `:w`, `:wq`, `ZZ` or `Ctrl-s`; discard with `:q!` or `ZQ`.

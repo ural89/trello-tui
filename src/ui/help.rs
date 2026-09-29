@@ -5,49 +5,102 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 
 use super::centered;
+use crate::keys::Keymap;
 
-const KEYS: &[(&str, &str)] = &[
-    ("", "Navigation"),
-    ("h / l", "previous / next list"),
-    ("j / k", "next / previous card (with count: 5j)"),
-    ("gg / G / 5G", "first / last / 5th card"),
-    ("Ctrl-d / Ctrl-u", "half page down / up"),
-    ("Enter", "open card / board"),
-    ("Esc / q", "close / back to boards; q on boards quits"),
-    ("", "Cards"),
+/// A piece of a help row's key column.
+enum K {
+    /// Keys bound to an action (from the active keymap).
+    A(&'static str),
+    /// `5` + the action's first key, to show count usage (`5G`).
+    Count(&'static str),
+    /// Fixed text.
+    T(&'static str),
+}
+use K::{A, Count, T};
+
+const ROWS: &[(&[K], &str)] = &[
+    (&[], "Navigation"),
+    (&[A("left"), A("right")], "previous / next list"),
     (
-        "o / O",
+        &[A("down"), A("up")],
+        "next / previous card (with count: 5j)",
+    ),
+    (
+        &[A("top"), A("goto"), Count("goto")],
+        "first / last / 5th card",
+    ),
+    (
+        &[A("half_page_down"), A("half_page_up")],
+        "half page down / up",
+    ),
+    (&[A("open")], "open card / board"),
+    (
+        &[T("Esc"), A("close")],
+        "close / back to boards; close on boards quits",
+    ),
+    (&[], "Cards"),
+    (
+        &[A("new_below"), A("new_above")],
         "new card below / above (Enter adds another, Esc stops)",
     ),
     (
-        "A",
+        &[A("new_list")],
         "new list after current (Enter adds another, Esc stops)",
     ),
-    ("r / cw", "edit name / replace name"),
-    ("e", "edit description (vim-style editor)"),
-    ("dd / u", "archive / undo archive"),
-    ("D", "delete card permanently (asks y/N)"),
-    ("X", "archive current list (asks y/N)"),
-    ("H / L", "move card to previous / next list"),
-    ("J / K", "move card down / up (with count)"),
-    ("", "Search & commands"),
-    ("/  n  N", "search, next / previous match"),
-    (":b [name]", "switch board"),
-    (":r  R  Ctrl-r", "refresh"),
-    (":noh", "clear search highlight"),
-    (":q  Ctrl-c", "quit"),
+    (&[A("rename"), A("change")], "edit name / replace name"),
+    (&[A("edit_desc")], "edit description (vim-style editor)"),
+    (&[A("archive"), A("undo")], "archive / undo archive"),
+    (&[A("delete")], "delete card permanently (asks y/N)"),
+    (&[A("archive_list")], "archive current list (asks y/N)"),
+    (
+        &[A("move_left"), A("move_right")],
+        "move card to previous / next list",
+    ),
+    (
+        &[A("move_down"), A("move_up")],
+        "move card down / up (with count)",
+    ),
+    (&[], "Search & commands"),
+    (
+        &[A("search"), A("next_match"), A("prev_match")],
+        "search, next / previous match",
+    ),
+    (&[T(":b [name]")], "switch board"),
+    (&[T(":r"), A("refresh")], "refresh"),
+    (&[T(":noh")], "clear search highlight"),
+    (&[T(":q"), A("quit")], "quit"),
+    (&[A("help")], "this help"),
 ];
 
-pub fn draw(f: &mut Frame, area: Rect) {
+fn keys_column(keymap: &Keymap, parts: &[K]) -> String {
+    let mut out = Vec::new();
+    for part in parts {
+        match part {
+            K::A(name) => out.push(keymap.display(name)),
+            K::Count(name) => {
+                let first = keymap.display(name);
+                let first = first.split(',').next().unwrap_or("");
+                if first != "-" {
+                    out.push(format!("5{first}"));
+                }
+            }
+            K::T(t) => out.push((*t).to_string()),
+        }
+    }
+    out.join(" / ")
+}
+
+pub fn draw(f: &mut Frame, area: Rect, keymap: &Keymap) {
     let area = centered(area, 70, 90);
-    let lines: Vec<Line> = KEYS
+    let lines: Vec<Line> = ROWS
         .iter()
-        .map(|&(k, d)| {
-            if k.is_empty() {
+        .map(|&(parts, d)| {
+            if parts.is_empty() {
                 Line::styled(d, Style::new().bold().cyan())
             } else {
+                let k = keys_column(keymap, parts);
                 Line::from(vec![
-                    Span::styled(format!("  {k:<18}"), Style::new().yellow()),
+                    Span::styled(format!("  {k:<22}"), Style::new().yellow()),
                     Span::raw(d),
                 ])
             }
