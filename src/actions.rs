@@ -224,14 +224,6 @@ impl App {
             name,
             pos,
         });
-        // Keep adding cards below until Esc, like staying in insert mode.
-        self.open_prompt(
-            PromptKind::NewCard {
-                col: c,
-                index: index + 1,
-            },
-            "",
-        );
     }
 
     fn create_list(&mut self, index: usize, name: String) {
@@ -262,8 +254,6 @@ impl App {
             name,
             pos,
         });
-        // Keep adding lists to the right until Esc.
-        self.open_prompt(PromptKind::NewList { index: index + 1 }, "");
     }
 
     fn rename_card(&mut self, card_id: &str, name: String) {

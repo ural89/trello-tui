@@ -39,14 +39,8 @@ const ROWS: &[(&[K], &str)] = &[
         "close / back to boards; close on boards quits",
     ),
     (&[], "Cards"),
-    (
-        &[A("new_below"), A("new_above")],
-        "new card below / above (Enter adds another, Esc stops)",
-    ),
-    (
-        &[A("new_list")],
-        "new list after current (Enter adds another, Esc stops)",
-    ),
+    (&[A("new_below"), A("new_above")], "new card below / above"),
+    (&[A("new_list")], "new list after current"),
     (&[A("rename"), A("change")], "edit name / replace name"),
     (&[A("edit_desc")], "edit description (vim-style editor)"),
     (&[A("archive"), A("undo")], "archive / undo archive"),

@@ -82,8 +82,8 @@ Other agents can read the same file: paste it into (or link it from) your `AGENT
 | `Ctrl-d` / `Ctrl-u` | half page down / up |
 | `Enter` | open card details / open board |
 | `Esc` / `q` | close / back to board list (`q` there quits) |
-| `o` / `O` | new card below / above (Enter adds another, Esc stops) |
-| `A` | new list after the current one (Enter adds another, Esc stops) |
+| `o` / `O` | new card below / above |
+| `A` | new list after the current one |
 | `r` / `cw` | edit name / replace name |
 | `e` | edit description |
 | `dd` / `u` | archive card / undo archive |
