@@ -37,8 +37,12 @@ cargo install --path .
 
 ```sh
 trello-tui --boards   # check credentials: prints your boards and exits
-trello-tui
+trello-tui            # opens default_board, or the board picker
+trello-tui tyre       # opens the board whose name contains "tyre" (e.g. "Tyre Fire")
 ```
+
+The board argument takes an id, a name (case-insensitive) or a unique part of the name,
+and overrides `default_board`.
 
 ## Command line
 

@@ -28,7 +28,7 @@ struct FileConfig {
 pub struct Config {
     pub api_key: String,
     pub token: String,
-    /// Board (by name, case-insensitive) to open on startup.
+    /// Board (id, name, or unique part of the name) to open on startup.
     pub default_board: Option<String>,
     pub column_width: u16,
     pub keys: Keymap,

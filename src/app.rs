@@ -327,11 +327,10 @@ impl App {
                 let sel = self.picker.selected().unwrap_or(0);
                 self.picker
                     .select((!self.boards.is_empty()).then(|| sel.min(self.boards.len() - 1)));
-                if let Some(name) = self.default_board.take() {
-                    let name = name.to_lowercase();
-                    match self.boards.iter().find(|b| b.name.to_lowercase() == name) {
-                        Some(b) => self.open_board(b.clone()),
-                        None => self.error(format!("default_board '{name}' not found")),
+                if let Some(query) = self.default_board.take() {
+                    match crate::cli::find(&self.boards, "board", &query, |b| (&b.id, &b.name)) {
+                        Ok(b) => self.open_board(b.clone()),
+                        Err(e) => self.error(format!("{e:#}")),
                     }
                 }
             }

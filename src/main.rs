@@ -17,7 +17,7 @@ use crate::app::{App, Msg};
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = cli::Cli::parse();
-    let config = match config::load() {
+    let mut config = match config::load() {
         Ok(c) => c,
         Err(e) => {
             eprintln!("{e:#}");
@@ -38,6 +38,9 @@ async fn main() -> Result<()> {
         return Ok(());
     }
 
+    if cli.board.is_some() {
+        config.default_board = cli.board;
+    }
     let (tx, mut rx) = unbounded_channel();
     let mut app = App::new(config, tx.clone());
     // Installs a panic hook that restores the terminal.

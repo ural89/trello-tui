@@ -14,9 +14,14 @@ use crate::model::{Board, Card, List};
 #[command(
     version,
     about,
-    after_help = "Run without a subcommand to start the TUI."
+    after_help = "Run without a subcommand to start the TUI.",
+    args_conflicts_with_subcommands = true
 )]
 pub struct Cli {
+    /// Board to open in the TUI: id, name, or a unique part of the name
+    /// (overrides `default_board`).
+    pub board: Option<String>,
+
     /// Print boards and exit (same as `boards`).
     #[arg(long, hide = true)]
     pub boards: bool,
@@ -310,7 +315,7 @@ async fn sorted_lists(client: &TrelloClient, board_id: &str) -> Result<Vec<List>
 }
 
 /// Finds an item by exact id, then exact name (case-insensitive), then a unique name substring.
-fn find<'a, T>(
+pub fn find<'a, T>(
     items: &'a [T],
     what: &str,
     query: &str,
